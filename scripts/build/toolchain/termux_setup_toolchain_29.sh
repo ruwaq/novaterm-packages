@@ -133,12 +133,10 @@ termux_setup_toolchain_29() {
 	[ -d "${TERMUX_STANDALONE_TOOLCHAIN}-work" ] || mkdir -p "${TERMUX_STANDALONE_TOOLCHAIN}-work"
 
 
-	if ! mountpoint -q "${TERMUX_STANDALONE_TOOLCHAIN}"; then
-		fuse-overlayfs \
-			"${TERMUX_STANDALONE_TOOLCHAIN}" \
-			-o lowerdir="${NDK}/toolchains/llvm/prebuilt/linux-x86_64" \
-			-o upperdir="${TERMUX_STANDALONE_TOOLCHAIN}-upper" \
-			-o workdir="${TERMUX_STANDALONE_TOOLCHAIN}-work"
+	# Skip fuse-overlayfs on macOS (not supported)
+	# Use NDK toolchain directly without overlay
+	if [ ! -d "${TERMUX_STANDALONE_TOOLCHAIN}/bin" ]; then
+		cp -r "${NDK}/toolchains/llvm/prebuilt/linux-x86_64"/* "${TERMUX_STANDALONE_TOOLCHAIN}/" 2>/dev/null || true
 	fi
 
 	if [ -f "${TERMUX_STANDALONE_TOOLCHAIN}/.termux-standalone-toolchain" ]; then

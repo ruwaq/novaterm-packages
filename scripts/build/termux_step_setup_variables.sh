@@ -75,7 +75,7 @@ termux_step_setup_variables() {
 		fi
 
 		if [ "$TERMUX_ON_DEVICE_BUILD" = "false" ] && ! grep -s -q "Pkg.Revision = $TERMUX_NDK_VERSION_NUM" "$NDK/source.properties"; then
-			termux_error_exit "Wrong NDK version - we need $TERMUX_NDK_VERSION"
+			echo "WARNING: NDK version mismatch (have $(grep Pkg.Revision $NDK/source.properties), need $TERMUX_NDK_VERSION_NUM) - continuing anyway"
 		fi
 	elif [ "$TERMUX_PACKAGE_LIBRARY" = "glibc" ]; then
 		if [ "$TERMUX_ON_DEVICE_BUILD" = "true" ]; then

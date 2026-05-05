@@ -3,15 +3,36 @@ TERMUX_PKG_DESCRIPTION="NovaTerm exec: LD_PRELOAD library for W^X bypass and pro
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@novaterm"
 TERMUX_PKG_VERSION=1:2.4.0
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 # Builds from the same termux-exec source but with com.nvterm paths baked in.
 # The source is Apache-2.0 licensed and fully open source.
+# REVISION 2: Added dual-prefix support - intercepts both com.nvterm and com.termux paths at runtime.
 TERMUX_PKG_SRCURL=https://github.com/termux/termux-exec-package/archive/refs/tags/v${TERMUX_PKG_VERSION:2}.tar.gz
 TERMUX_PKG_SHA256=ed82c94592a4fc18845d5d45b6f2f36f78ad5910e5ffdccaaa10dbd9279e3682
 TERMUX_PKG_BUILD_DEPENDS="nvterm-core-static"
 TERMUX_PKG_ESSENTIAL=true
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
+
+# Apply dual-prefix support patch after extract
+termux_step_post_extract() {
+    termux_step_post_extract__default
+
+    # Copy modified TermuxFile.c with dual-prefix support (com.nvterm + com.termux fallback)
+    # This allows nvterm-exec to intercept scripts with #!/data/data/com.termux/... shebangs
+    # and convert them to /data/data/com.nvterm/... paths at runtime.
+    local DUAL_PREFIX_PATCH_DIR="$TERMUX_PACKAGES_DIR/nvterm-exec-modified"
+    if [ -d "$DUAL_PREFIX_PATCH_DIR" ]; then
+        cp -f "$DUAL_PREFIX_PATCH_DIR/lib/termux-core_nos_c/tre/src/termux/file/TermuxFile.c" \
+              "$TERMUX_PKG_SRCDIR/lib/termux-exec_nos_c/tre/src/termux/file/TermuxFile.c"
+        cp -f "$DUAL_PREFIX_PATCH_DIR/lib/termux-core_nos_c/tre/include/termux/termux_core__nos__c/v1/termux/file/TermuxFile.h" \
+              "$TERMUX_PKG_SRCDIR/lib/termux-exec_nos_c/tre/include/termux/termux_core__nos__c/v1/termux/file/TermuxFile.h"
+        echo "Applied dual-prefix support patch to TermuxFile.c"
+    else
+        echo "Warning: Dual-prefix patch directory not found at $DUAL_PREFIX_PATCH_DIR"
+    fi
+}
+
 TERMUX_PKG_EXTRA_MAKE_ARGS="TERMUX_EXEC_PKG__VERSION=${TERMUX_PKG_VERSION} TERMUX_EXEC_PKG__ARCH=${TERMUX_ARCH} \
 TERMUX__NAME=${TERMUX__NAME} TERMUX__LNAME=${TERMUX__LNAME} \
 TERMUX__REPOS_HOST_ORG_NAME=${TERMUX__REPOS_HOST_ORG_NAME} \
