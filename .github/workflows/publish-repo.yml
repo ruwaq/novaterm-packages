@@ -76,7 +76,7 @@ jobs:
           sudo apt-get install -yqq reprepro
 
       - name: Download .deb artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: debs-*
           path: incoming-debs/
@@ -288,7 +288,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Download repository artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: apt-repository
           path: apt-repo/
